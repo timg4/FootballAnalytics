@@ -1,4 +1,16 @@
-# FootballAnalytics
+# Football Video Analytics
+
+**From amateur match footage to metric player positions, team heatmaps and running distances.**
+
+![Pipeline: calibrated Veo frame to team heatmaps](assets/hero_pipeline.png)
+
+| | |
+|---|---|
+| **Input** | 14-minute Veo follow-cam recording of an amateur small-sided game (25,150 frames) |
+| **Tracking** | YOLOv11 + ByteTrack / BoT-SORT at 1280 px |
+| **Calibration** | Two half-pitch homographies, pitch measured from City of Vienna orthophotos; **1.7 px mean reprojection error** on manual references |
+| **Output** | Per-frame metric positions, team assignment by jersey colour, heatmaps, visible running distances |
+| **Coverage** | 90.9% of frames pass the anchor-transition filter; ~9–10 of 14 players in view on average |
 
 My amateur team records its games with a Veo camera. That comes to hours of
 footage nobody ever turns into numbers. This project does it automatically: it
@@ -13,16 +25,9 @@ half-pitch homographies which meet below the camera. Ball possession, passes, an
 fully stable per-player IDs are still experimental (see
 [Experimental](#experimental)).
 
-## Validated output
-
-These heatmaps come from the final piecewise calibration and the conservative
+The heatmaps above come from the final piecewise calibration and the conservative
 anchor-transition filter. They show only visible on-pitch detections; they are
 not a claim of complete team movement while the follow-cam points elsewhere.
-
-| Team green | Team blue |
-|------------|-----------|
-| ![Heatmap team green](assets/heatmap_team_green.png) | ![Heatmap team blue](assets/heatmap_team_blue.png) |
-
 What "visible distance" means, and why tracklets are not automatically player
 identities, is explained under [Limitations](#limitations).
 
@@ -68,7 +73,7 @@ branches are not one straight line in the Veo dewarp, so one global homography i
 physically wrong. I fit one homography per half. Six manual corner/far-midpoint
 references define the visible depth; the invisible ground point below the camera
 is inferred from the two boundary branches. The two fits reproduce the manual
-references with 1.7 px mean error.
+references with 1.7 px mean reprojection error.
 
 With that I localize each frame on its own, without accumulated drift. All 25,150
 frames are available; a conservative anchor-transition filter retains 90.9% as
